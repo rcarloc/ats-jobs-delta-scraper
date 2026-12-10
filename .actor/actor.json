@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "ats-jobs-delta-scraper",
+  "title": "ATS Jobs & Career Scraper — Greenhouse, Ashby, Lever & Delta",
+  "description": "Scrape live job postings and salaries from Greenhouse, Ashby, Lever, SmartRecruiters, Workable & Recruitee via direct JSON APIs. Auto-detects ATS from URLs or company slugs and tracks net-new/removed jobs with zero duplicate billing.",
+  "version": "0.1",
+  "dockerfile": "../Dockerfile",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "readme": "../README.md",
+  "defaultMemoryMbytes": 512
+}

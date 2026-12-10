@@ -1,0 +1,38 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Jobs Overview",
+      "transformation": {
+        "fields": [
+          "companySlug",
+          "ats",
+          "deltaStatus",
+          "title",
+          "department",
+          "location",
+          "isRemote",
+          "compensationText",
+          "publishedAt",
+          "jobUrl"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "companySlug": { "label": "Company", "format": "text" },
+          "ats": { "label": "ATS", "format": "text" },
+          "deltaStatus": { "label": "Status", "format": "text" },
+          "title": { "label": "Job Title", "format": "text" },
+          "department": { "label": "Department", "format": "text" },
+          "location": { "label": "Location", "format": "text" },
+          "isRemote": { "label": "Remote", "format": "boolean" },
+          "compensationText": { "label": "Compensation", "format": "text" },
+          "publishedAt": { "label": "Published", "format": "date" },
+          "jobUrl": { "label": "URL", "format": "link" }
+        }
+      }
+    }
+  }
+}

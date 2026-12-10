@@ -1,0 +1,110 @@
+{
+  "title": "ATS & Career Page Jobs Scraper Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "companies": {
+      "title": "Companies or Career Page URLs",
+      "type": "array",
+      "description": "List of ATS board URLs (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Recruitee), generic company career page URLs, or bare company slugs/domains.",
+      "editor": "stringList",
+      "prefill": [
+        "https://jobs.ashbyhq.com/linear",
+        "https://boards.greenhouse.io/stripe",
+        "https://jobs.lever.co/palantir"
+      ]
+    },
+    "atsPlatforms": {
+      "title": "ATS Platforms to Probe (for bare slugs/career URLs)",
+      "type": "array",
+      "description": "Order of ATS APIs to probe when a bare company slug or generic career URL is supplied.",
+      "editor": "stringList",
+      "default": [
+        "greenhouse",
+        "ashby",
+        "lever",
+        "smartrecruiters",
+        "workable",
+        "recruitee"
+      ]
+    },
+    "titleKeywords": {
+      "title": "Include Title Keywords",
+      "type": "array",
+      "description": "Keep only jobs whose title contains at least one of these case-insensitive keywords.",
+      "editor": "stringList",
+      "default": []
+    },
+    "excludeKeywords": {
+      "title": "Exclude Title Keywords",
+      "type": "array",
+      "description": "Drop jobs whose title contains any of these case-insensitive keywords.",
+      "editor": "stringList",
+      "default": []
+    },
+    "locationKeywords": {
+      "title": "Location Keywords",
+      "type": "array",
+      "description": "Keep only jobs whose location matches at least one keyword (or all if empty).",
+      "editor": "stringList",
+      "default": []
+    },
+    "departmentKeywords": {
+      "title": "Department / Team Keywords",
+      "type": "array",
+      "description": "Keep only jobs whose department or team matches at least one keyword.",
+      "editor": "stringList",
+      "default": []
+    },
+    "remoteOnly": {
+      "title": "Remote Only",
+      "type": "boolean",
+      "description": "Keep only jobs flagged as remote or matching remote location.",
+      "default": false
+    },
+    "postedWithinDays": {
+      "title": "Posted Within Days (0 = all)",
+      "type": "integer",
+      "description": "Keep only jobs published/updated within the last N days (0 disables age filtering).",
+      "default": 0,
+      "minimum": 0
+    },
+    "includeDescription": {
+      "title": "Include Full Plaintext Description",
+      "type": "boolean",
+      "description": "Fetch/include plaintext job descriptions (slower for Greenhouse full-content mode).",
+      "default": false
+    },
+    "deltaMode": {
+      "title": "Net-New Delta Mode (Zero Duplicate Billing)",
+      "type": "boolean",
+      "description": "Persist seen jobKey state in Named Key-Value Store and output/bill only net-new postings since the previous run.",
+      "default": false
+    },
+    "includeRemoved": {
+      "title": "Include Removed Jobs (Free in Delta Mode)",
+      "type": "boolean",
+      "description": "When Delta Mode is enabled, emit previously seen jobs that disappeared in this run with deltaStatus='removed' (unbilled).",
+      "default": false
+    },
+    "stateStoreName": {
+      "title": "Delta State Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used to persist seen job keys when Delta Mode is enabled.",
+      "editor": "textfield",
+      "default": "ats-jobs-delta-state"
+    },
+    "maxJobsPerCompany": {
+      "title": "Max Jobs Per Company",
+      "type": "integer",
+      "description": "Maximum number of filtered jobs to emit per company.",
+      "default": 25,
+      "prefill": 10,
+      "minimum": 1,
+      "maximum": 5000
+    }
+  },
+  "required": [
+    "companies"
+  ]
+}

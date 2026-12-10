@@ -1,0 +1,118 @@
+{
+  "name": "ATS New Jobs to Slack Alert (Net-New Delta Mode)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/accommodating_fuel~ats-jobs-delta-scraper/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{ $env.APIFY_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"companies\": [\n    \"https://jobs.ashbyhq.com/linear\",\n    \"https://boards.greenhouse.io/stripe\",\n    \"https://jobs.lever.co/palantir\"\n  ],\n  \"titleKeywords\": [\"engineer\", \"sales\", \"product\"],\n  \"deltaMode\": true,\n  \"includeRemoved\": false,\n  \"stateStoreName\": \"ats-jobs-delta-state\",\n  \"maxJobsPerCompany\": 50\n}",
+        "options": {}
+      },
+      "id": "apify-run-sync",
+      "name": "Fetch Net-New ATS Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.jobKey }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "filter-non-empty",
+      "name": "Only If New Jobs Exist",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "hiring-signals",
+          "mode": "name"
+        },
+        "text": "=*New {{ $json.ats.toUpperCase() }} Job at {{ $json.companySlug }}*\n*{{ $json.title }}* ({{ $json.location || 'Unspecified' }})\nCompensation: {{ $json.compensationText || 'Not listed' }}\n<{{ $json.jobUrl }}|View Posting>"
+      },
+      "id": "slack-notify",
+      "name": "Post Hiring Signal to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [940, 280]
+    }
+  ],
+  "connections": {
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch Net-New ATS Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Net-New ATS Jobs": {
+      "main": [
+        [
+          {
+            "node": "Only If New Jobs Exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only If New Jobs Exist": {
+      "main": [
+        [
+          {
+            "node": "Post Hiring Signal to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

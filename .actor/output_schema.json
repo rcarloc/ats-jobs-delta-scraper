@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "ATS Jobs Delta Output",
+  "properties": {
+    "overview": {
+      "type": "string",
+      "title": "Jobs Overview",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}
