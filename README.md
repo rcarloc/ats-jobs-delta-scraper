@@ -51,8 +51,7 @@ Because state lives in the Key-Value Store rather than in a run, the memory surv
 
 Pay-per-event, billed per delivered job posting:
 
-- **$0.0015 per posting** on the Free tier — **$1.50 per 1,000 jobs**
-- Down to **$0.00105 per posting** — **$1.05 per 1,000 jobs** — on Gold
+- **$0.0015 per posting** — **$1.50 per 1,000 jobs** (flat PPE rate across all tiers)
 - **No actor-start fee**
 - **No repeat-run double billing** in Delta Mode: a job is billed once, when it is first delivered
 - Removed postings (`billable: false`) and empty boards are free
