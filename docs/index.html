@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Greenhouse, Ashby &amp; Lever Career Page Jobs Explorer (CSV / JSON)</title>
+  <meta name="description" content="Inspect live company job postings and compensation directly from Greenhouse, Ashby, and Lever JSON boards for free, zero login. Export clean CSV or JSON." />
+  <link rel="canonical" href="https://rcarloc.github.io/ats-jobs-delta-scraper/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "ATS Career Page Jobs Explorer",
+        "url": "https://rcarloc.github.io/ats-jobs-delta-scraper/",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Free zero-login browser tool to pull live job openings from Greenhouse, Ashby, and Lever JSON APIs and export CSV or JSON."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which ATS platforms work in this free browser explorer?",
+            "acceptedAnswer": { "@type": "Answer", "text": "This zero-login page queries public Greenhouse, Ashby, and Lever JSON endpoints directly in your browser. Our Apify Actor also supports SmartRecruiters, Workable, Recruitee, and HTML career-page auto-discovery." }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I get daily Slack or Clay alerts only for newly opened jobs?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Run accommodating_fuel/ats-jobs-delta-scraper on Apify with deltaMode enabled so recurring schedules output and bill only net-new job openings." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I enter just a company slug like linear or stripe?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Paste a full ATS board URL or type a company slug and the explorer checks Ashby, Greenhouse, and Lever automatically." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #f1f5f9; --muted: #94a3b8; --accent: #14b8a6; --indigo: #6366f1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 48px; }
+    header h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    header p { margin: 0 0 18px; color: var(--muted); }
+    .cta-bar { background: linear-gradient(135deg, #1e1b4b, #0f172a); border: 1px solid #312e81; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .cta-bar strong { display: block; color: #e0e7ff; }
+    .cta-bar span { font-size: 0.9rem; color: #c7d2fe; }
+    .btn { background: var(--accent); color: #042f2e; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.92rem; }
+    .btn.sec { background: #1e293b; color: var(--text); border: 1px solid #334155; font-weight: 600; }
+    .controls { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    input[type="text"] { background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 10px 12px; font-size: 0.95rem; }
+    #target-input { flex: 1 1 320px; }
+    #filter-q { flex: 1 1 220px; }
+    .chip { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; border-radius: 999px; padding: 5px 11px; font-size: 0.82rem; cursor: pointer; }
+    .status-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .status { font-size: 0.88rem; color: #5eead4; }
+    .meta { color: var(--muted); font-size: 0.84rem; }
+    .grid { display: grid; gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .badge { font-size: 0.76rem; font-weight: 700; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card h3 a { color: #f8fafc; text-decoration: none; }
+    .card h3 a:hover { color: #5eead4; text-decoration: underline; }
+    .card-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .tag { padding: 2px 8px; border-radius: 6px; font-size: 0.76rem; }
+    .tag.remote { background: #064e3b; color: #6ee7b7; }
+    .tag.comp { background: #312e81; color: #c7d2fe; }
+    .faq { margin-top: 32px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    footer { margin-top: 28px; border-top: 1px solid var(--border); padding-top: 16px; font-size: 0.86rem; color: var(--muted); }
+    footer a { color: #5eead4; text-decoration: none; margin-right: 14px; }
+  </style>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "28a9e392ba214ce3b0c98f9e4c1db54a"}'></script>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Free Greenhouse, Ashby &amp; Lever Career Page Jobs Explorer</h1>
+      <p>Pull live job openings, departments, locations, and published compensation directly from company ATS JSON APIs — zero login, instant CSV/JSON export.</p>
+    </header>
+
+    <div class="cta-bar">
+      <div>
+        <strong>Monitor 6 ATS platforms on a daily schedule for Clay, n8n &amp; Slack?</strong>
+        <span>Our Apify Actor adds SmartRecruiters, Workable &amp; Recruitee + Net-New Delta Mode ($1.50 / 1,000 jobs, zero repeat billing).</span>
+      </div>
+      <div>
+        <a class="btn" href="https://apify.com/accommodating_fuel/ats-jobs-delta-scraper" target="_blank" rel="noopener">Run Delta Actor on Apify</a>
+        <a class="btn sec" href="https://github.com/rcarloc/ats-jobs-delta-scraper/blob/main/n8n/ats-new-jobs-slack-alert.json" target="_blank" rel="noopener">n8n Template</a>
+      </div>
+    </div>
+
+    <section class="controls">
+      <div class="row">
+        <input id="target-input" type="text" value="https://jobs.ashbyhq.com/linear" placeholder="ATS URL (jobs.ashbyhq.com/linear, boards.greenhouse.io/stripe) or slug" />
+        <button id="fetch-btn" class="btn" type="button">Fetch Jobs</button>
+      </div>
+      <div class="row">
+        <button class="chip" type="button" data-example="https://jobs.ashbyhq.com/linear">Linear (Ashby)</button>
+        <button class="chip" type="button" data-example="https://boards.greenhouse.io/stripe">Stripe (Greenhouse)</button>
+        <button class="chip" type="button" data-example="https://jobs.lever.co/palantir">Palantir (Lever)</button>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <input id="filter-q" type="text" placeholder="Filter by title, department, or location..." />
+        <label style="font-size:0.9rem; display:flex; align-items:center; gap:6px;"><input id="remote-only" type="checkbox" /> Remote only</label>
+        <button class="btn sec" id="dl-csv" type="button">Export CSV</button>
+        <button class="btn sec" id="dl-json" type="button">Export JSON</button>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <div id="status" class="status">Ready.</div>
+      <div id="result-count" class="meta"></div>
+    </div>
+    <main id="jobs-list" class="grid"></main>
+
+    <section class="faq">
+      <h2>FAQ</h2>
+      <p><strong>Which ATS boards work here vs. on Apify?</strong> This browser tool queries public Ashby, Greenhouse, and Lever JSON boards directly. The <a href="https://apify.com/accommodating_fuel/ats-jobs-delta-scraper" target="_blank" rel="noopener" style="color:#5eead4;">Apify Actor</a> adds SmartRecruiters, Workable, Recruitee, career-page embed discovery, and KV-backed Net-New Delta Mode.</p>
+      <p><strong>How does Delta Mode save budget?</strong> Recurring schedules only emit and bill newly opened positions since the prior run, with optional free alerts for closed roles.</p>
+    </section>
+
+    <footer>
+      <strong>More Zero-Login Tools:</strong>
+      <a href="https://rcarloc.github.io/appstore-reviews-delta-monitor/">App Store Reviews Explorer</a>
+      <a href="https://rcarloc.github.io/gpsr-label-generator/">EU GPSR Label Generator</a>
+      <a href="https://rcarloc.github.io/histdiff-ledger-v02/">HistDiff Wayback Diff</a>
+      <a href="https://github.com/rcarloc/ats-jobs-delta-scraper">GitHub Source</a>
+    </footer>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

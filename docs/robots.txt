@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rcarloc.github.io/ats-jobs-delta-scraper/sitemap.xml

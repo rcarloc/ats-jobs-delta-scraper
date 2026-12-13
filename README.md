@@ -4,7 +4,8 @@ Pull live job postings directly from the public JSON APIs behind six ATS platfor
 
 Built for scheduled runs: **Delta Mode** remembers which jobs it has already delivered, so daily or weekly runs output and bill only net-new postings.
 
-- **Apify Actor:** `accommodating_fuel/ats-jobs-delta-scraper`
+- **Live Browser Demo (No Login):** [rcarloc.github.io/ats-jobs-delta-scraper](https://rcarloc.github.io/ats-jobs-delta-scraper/)
+- **Apify Actor:** [apify.com/accommodating_fuel/ats-jobs-delta-scraper](https://apify.com/accommodating_fuel/ats-jobs-delta-scraper)
 - **Companion repo:** [github.com/rcarloc/ats-jobs-delta-scraper](https://github.com/rcarloc/ats-jobs-delta-scraper)
 
 ---
@@ -147,7 +148,46 @@ No. The Actor reads the public JSON endpoints these ATS platforms expose for the
 
 ---
 
+## Quick API & MCP Integration
+
+### cURL (Synchronous Run -> JSON Array)
+
+```bash
+curl -X POST "https://api.apify.com/v2/acts/accommodating_fuel~ats-jobs-delta-scraper/run-sync-get-dataset-items?token=$APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"companies":["https://jobs.ashbyhq.com/linear","https://boards.greenhouse.io/stripe"],"deltaMode":true,"maxJobsPerCompany":50}'
+```
+
+### Python (`apify-client`)
+
+```python
+from apify_client import ApifyClient
+
+client = ApifyClient("<APIFY_TOKEN>")
+run = client.actor("accommodating_fuel/ats-jobs-delta-scraper").call(
+    run_input={"companies": ["https://jobs.ashbyhq.com/linear"], "deltaMode": True}
+)
+jobs = client.dataset(run["defaultDatasetId"]).list_items().items
+```
+
+### Apify MCP Server (AI Agents)
+
+Point any MCP client (Claude, Cursor, Windsurf) at `npx @apify/actors-mcp-server --actors accommodating_fuel/ats-jobs-delta-scraper` with `APIFY_TOKEN` to query live career-page openings.
+
+---
+
+## Related Delta-Mode Actors
+
+| Actor / Tool | Purpose | Link |
+|---|---|---|
+| **App Store Reviews Delta Monitor** | iOS App Store reviews across any country with pain-point tags & net-new alerts | [apify.com/accommodating_fuel/appstore-reviews-delta-monitor](https://apify.com/accommodating_fuel/appstore-reviews-delta-monitor) |
+| **HistDiff Wayback Diff Tracker** | Compare archived pricing, terms & docs versions across two dates | [apify.com/accommodating_fuel/histdiff](https://apify.com/accommodating_fuel/histdiff) |
+| **Free Browser Explorer (No Login)** | Test Ashby, Greenhouse & Lever jobs live before automating | [rcarloc.github.io/ats-jobs-delta-scraper](https://rcarloc.github.io/ats-jobs-delta-scraper/) |
+
+---
+
 ## Links
 
-- Actor: `accommodating_fuel/ats-jobs-delta-scraper` on Apify
-- Source, input schemas, and the n8n workflow: [github.com/rcarloc/ats-jobs-delta-scraper](https://github.com/rcarloc/ats-jobs-delta-scraper)
+- **Live Browser Demo:** [rcarloc.github.io/ats-jobs-delta-scraper](https://rcarloc.github.io/ats-jobs-delta-scraper/)
+- **Actor:** [apify.com/accommodating_fuel/ats-jobs-delta-scraper](https://apify.com/accommodating_fuel/ats-jobs-delta-scraper)
+- **Source, input schemas, and the n8n workflow:** [github.com/rcarloc/ats-jobs-delta-scraper](https://github.com/rcarloc/ats-jobs-delta-scraper)
