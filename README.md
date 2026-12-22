@@ -1,12 +1,22 @@
-# ATS & Career Page Jobs Scraper — Greenhouse, Lever, Ashby & Delta Monitor
+# Multi-ATS Jobs Scraper API & Delta Monitor — Greenhouse, Ashby, Lever, SmartRecruiters, Workable & Recruitee
 
-Pull live job postings directly from the public JSON APIs behind six ATS platforms — no HTML scraping, no browser rendering, no stale data. Point it at a career page URL or a bare company slug and get structured postings back.
-
-Built for scheduled runs: **Delta Mode** remembers which jobs it has already delivered, so daily or weekly runs output and bill only net-new postings.
+Pull live job postings directly from the official public JSON APIs behind six ATS platforms (**Greenhouse, Ashby, Lever US/EU, SmartRecruiters, Workable, and Recruitee**) — no HTML scraping, no browser rendering, no cookies. Includes a zero-login **Python CLI**, live **CSV/JSON export** explorer, **Slack/n8n alerts**, **MCP server** support, and scheduled **net-new delta** tracking.
 
 - **Live Browser Demo (No Login):** [rcarloc.github.io/ats-jobs-delta-scraper](https://rcarloc.github.io/ats-jobs-delta-scraper/)
-- **Apify Actor:** [apify.com/accommodating_fuel/ats-jobs-delta-scraper](https://apify.com/accommodating_fuel/ats-jobs-delta-scraper)
+- **Apify Actor (`$1.50/1K`):** [apify.com/accommodating_fuel/ats-jobs-delta-scraper](https://apify.com/accommodating_fuel/ats-jobs-delta-scraper)
+- **API Reference Guide:** [6 Public ATS JSON APIs Compared](https://rcarloc.github.io/guides/public-ats-json-apis-guide.html)
 - **Companion repo:** [github.com/rcarloc/ats-jobs-delta-scraper](https://github.com/rcarloc/ats-jobs-delta-scraper)
+
+---
+
+## Local Python CLI (No Login)
+
+Query all six ATS JSON APIs locally (`httpx` only, zero API keys or proxies):
+
+```bash
+python cli.py --company https://jobs.ashbyhq.com/linear --company https://boards.greenhouse.io/stripe --max-jobs 25 --format csv --out jobs.csv
+python cli.py --company palantir --max-jobs 10 --format json
+```
 
 ---
 
@@ -172,7 +182,19 @@ jobs = client.dataset(run["defaultDatasetId"]).list_items().items
 
 ### Apify MCP Server (AI Agents)
 
-Point any MCP client (Claude, Cursor, Windsurf) at `npx @apify/actors-mcp-server --actors accommodating_fuel/ats-jobs-delta-scraper` with `APIFY_TOKEN` to query live career-page openings.
+Point any MCP client (Claude, Cursor, Windsurf) at `@apify/actors-mcp-server` with `APIFY_TOKEN` to query live career-page openings across all six ATS platforms:
+
+```json
+{
+  "mcpServers": {
+    "ats-jobs": {
+      "command": "npx",
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "accommodating_fuel/ats-jobs-delta-scraper"],
+      "env": { "APIFY_TOKEN": "<APIFY_TOKEN>" }
+    }
+  }
+}
+```
 
 ---
 
