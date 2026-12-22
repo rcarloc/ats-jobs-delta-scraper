@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.rcarloc/ats-jobs-delta-scraper",
+  "title": "Multi-ATS Jobs Scraper — 6 Platforms (Apify MCP)",
+  "description": "Query Greenhouse, Ashby, Lever, SmartRecruiters, Workable & Recruitee jobs via Apify MCP.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/rcarloc/ats-jobs-delta-scraper",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=accommodating_fuel/ats-jobs-delta-scraper"
+    }
+  ]
+}
