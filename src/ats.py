@@ -1,6 +1,7 @@
 import asyncio
 import html
 import re
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
@@ -13,6 +14,9 @@ DEFAULT_PLATFORMS = (
     "smartrecruiters",
     "workable",
     "recruitee",
+    "rippling",
+    "bamboohr",
+    "personio",
 )
 
 HEADERS = {
@@ -32,6 +36,10 @@ _EMBED_PATTERNS = [
     ("smartrecruiters", re.compile(r"https?://(?:jobs|careers)\.smartrecruiters\.com/([A-Za-z0-9_.-]+)", re.I)),
     ("workable", re.compile(r"https?://apply\.workable\.com/([A-Za-z0-9_.-]+)", re.I)),
     ("recruitee", re.compile(r"https?://([A-Za-z0-9_-]+)\.recruitee\.com", re.I)),
+    ("rippling", re.compile(r"https?://ats\.rippling\.com/([A-Za-z0-9_.-]+)", re.I)),
+    ("rippling", re.compile(r"https?://api\.rippling\.com/platform/api/ats/v1/board/([A-Za-z0-9_.-]+)", re.I)),
+    ("bamboohr", re.compile(r"https?://([A-Za-z0-9_-]+)\.bamboohr\.com/(?:careers|jobs)", re.I)),
+    ("personio", re.compile(r"https?://([A-Za-z0-9_-]+)\.jobs\.personio\.(?:de|com)", re.I)),
 ]
 
 _SALARY_RANGE_RE = re.compile(
@@ -133,6 +141,22 @@ def parse_target(raw: str) -> tuple[str | None, str | None, str | None]:
         sub = host[: -len(".recruitee.com")].strip(".")
         if sub and sub != "www":
             return "recruitee", sub, None
+
+    if host == "ats.rippling.com" and path_parts:
+        return "rippling", path_parts[0], None
+    if host == "api.rippling.com" and len(path_parts) >= 6 and path_parts[4] == "board":
+        return "rippling", path_parts[5], None
+
+    if host.endswith(".bamboohr.com"):
+        sub = host[: -len(".bamboohr.com")].strip(".")
+        if sub and sub != "www":
+            return "bamboohr", sub, None
+
+    for suffix in (".jobs.personio.de", ".jobs.personio.com"):
+        if host.endswith(suffix):
+            sub = host[: -len(suffix)].strip(".")
+            if sub and sub != "www":
+                return "personio", sub, None
 
     if "://" in val:
         return None, None, candidate
@@ -408,6 +432,120 @@ def normalize_recruitee(payload: dict, slug: str, include_desc: bool = False, sc
     return out
 
 
+def normalize_rippling(payload: list, slug: str, include_desc: bool = False, scraped_at: str | None = None) -> list[dict]:
+    if not isinstance(payload, list):
+        return []
+    out = []
+    for raw in payload:
+        if not isinstance(raw, dict):
+            continue
+        dept = (raw.get("department") or {}).get("label") if isinstance(raw.get("department"), dict) else raw.get("department")
+        loc = (raw.get("workLocation") or {}).get("label") if isinstance(raw.get("workLocation"), dict) else raw.get("workLocation")
+        jid = str(raw.get("uuid") or raw.get("id") or "")
+        job_url = raw.get("url") or f"https://ats.rippling.com/{slug}/jobs/{jid}"
+        desc = strip_html(raw.get("description")) if include_desc and raw.get("description") else ""
+        out.append(_base_job(
+            ats="rippling",
+            slug=slug,
+            job_id=jid,
+            title=raw.get("name", ""),
+            department=dept,
+            location=loc,
+            job_url=job_url,
+            apply_url=job_url,
+            description_text=desc,
+            scraped_at=scraped_at,
+        ))
+    return out
+
+
+def normalize_bamboohr(payload: dict, slug: str, include_desc: bool = False, scraped_at: str | None = None) -> list[dict]:
+    items = payload.get("result") if isinstance(payload, dict) else None
+    if not isinstance(items, list):
+        return []
+    out = []
+    for raw in items:
+        if not isinstance(raw, dict):
+            continue
+        jid = str(raw.get("id") or "")
+        loc_obj = raw.get("location") or {}
+        if not isinstance(loc_obj, dict):
+            loc_obj = {}
+        ats_loc = raw.get("atsLocation") or {}
+        if not isinstance(ats_loc, dict):
+            ats_loc = {}
+        loc_parts = [
+            loc_obj.get("city") or ats_loc.get("city"),
+            loc_obj.get("state") or ats_loc.get("state") or ats_loc.get("province"),
+            ats_loc.get("country"),
+        ]
+        loc = ", ".join(str(p).strip() for p in loc_parts if p) or None
+        is_rem = raw.get("isRemote")
+        job_url = f"https://{slug}.bamboohr.com/careers/{jid}" if jid else f"https://{slug}.bamboohr.com/careers"
+        out.append(_base_job(
+            ats="bamboohr",
+            slug=slug,
+            job_id=jid,
+            title=raw.get("jobOpeningName", ""),
+            department=raw.get("departmentLabel"),
+            location=loc,
+            is_remote=is_rem if isinstance(is_rem, bool) else None,
+            employment_type=raw.get("employmentStatusLabel"),
+            job_url=job_url,
+            apply_url=job_url,
+            description_text="",
+            scraped_at=scraped_at,
+        ))
+    return out
+
+
+def normalize_personio(
+    xml_text: str, slug: str, host: str = "de", include_desc: bool = False, scraped_at: str | None = None
+) -> list[dict]:
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+
+    def _txt(el, tag: str) -> str | None:
+        node = el.find(tag)
+        if node is None or not node.text:
+            return None
+        val = node.text.strip()
+        return val or None
+
+    out = []
+    for pos in root.findall("position"):
+        jid = _txt(pos, "id") or ""
+        if not jid:
+            continue
+        desc = ""
+        if include_desc:
+            chunks = [
+                strip_html(v.text)
+                for v in pos.findall("./jobDescriptions/jobDescription/value")
+                if v.text
+            ]
+            desc = " ".join(c for c in chunks if c)
+        apply_url = _txt(pos, "applyUrl")
+        job_url = f"https://{slug}.jobs.personio.{host}/job/{jid}"
+        out.append(_base_job(
+            ats="personio",
+            slug=slug,
+            job_id=jid,
+            title=_txt(pos, "name") or "",
+            department=_txt(pos, "department"),
+            location=_txt(pos, "office"),
+            employment_type=_txt(pos, "employmentType") or _txt(pos, "schedule"),
+            published_at=_txt(pos, "createdAt"),
+            job_url=job_url,
+            apply_url=apply_url or job_url,
+            description_text=desc,
+            scraped_at=scraped_at,
+        ))
+    return out
+
+
 async def fetch_greenhouse(client: httpx.AsyncClient, slug: str, include_desc: bool = False) -> list[dict] | None:
     suffix = "?content=true" if include_desc else ""
     r = await client.get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs{suffix}")
@@ -476,6 +614,36 @@ async def fetch_recruitee(client: httpx.AsyncClient, slug: str, include_desc: bo
     return normalize_recruitee(r.json(), slug, include_desc=include_desc)
 
 
+async def fetch_rippling(client: httpx.AsyncClient, slug: str, include_desc: bool = False) -> list[dict] | None:
+    r = await client.get(f"https://api.rippling.com/platform/api/ats/v1/board/{slug}/jobs")
+    if r.status_code != 200:
+        return None
+    data = r.json()
+    if not isinstance(data, list):
+        return None
+    return normalize_rippling(data, slug, include_desc=include_desc)
+
+
+async def fetch_bamboohr(client: httpx.AsyncClient, slug: str, include_desc: bool = False) -> list[dict] | None:
+    r = await client.get(f"https://{slug}.bamboohr.com/careers/list", headers={"Accept": "application/json"})
+    if r.status_code != 200:
+        return None
+    if "json" not in (r.headers.get("content-type") or "").lower():
+        return None
+    data = r.json()
+    if not isinstance(data, dict) or not isinstance(data.get("result"), list):
+        return None
+    return normalize_bamboohr(data, slug, include_desc=include_desc)
+
+
+async def fetch_personio(client: httpx.AsyncClient, slug: str, include_desc: bool = False) -> list[dict] | None:
+    for host in ("de", "com"):
+        r = await client.get(f"https://{slug}.jobs.personio.{host}/xml")
+        if r.status_code == 200 and "<workzag-jobs" in r.text:
+            return normalize_personio(r.text, slug, host=host, include_desc=include_desc)
+    return None
+
+
 async def _fetch_platform(
     client: httpx.AsyncClient, ats: str, slug: str, include_desc: bool, max_jobs: int
 ) -> list[dict] | None:
@@ -491,6 +659,12 @@ async def _fetch_platform(
         return await fetch_workable(client, slug, include_desc)
     if ats == "recruitee":
         return await fetch_recruitee(client, slug, include_desc)
+    if ats == "rippling":
+        return await fetch_rippling(client, slug, include_desc)
+    if ats == "bamboohr":
+        return await fetch_bamboohr(client, slug, include_desc)
+    if ats == "personio":
+        return await fetch_personio(client, slug, include_desc)
     return None
 
 

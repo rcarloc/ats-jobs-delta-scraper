@@ -1,29 +1,29 @@
-# Multi-ATS Jobs Scraper API & Delta Monitor — Greenhouse, Ashby, Lever, SmartRecruiters, Workable & Recruitee
+# Multi-ATS Jobs Scraper API & Delta Monitor — Greenhouse, Ashby, Lever, Rippling, BambooHR, Personio, SmartRecruiters, Workable & Recruitee
 
-Pull live job postings directly from the official public JSON APIs behind six ATS platforms (**Greenhouse, Ashby, Lever US/EU, SmartRecruiters, Workable, and Recruitee**) — no HTML scraping, no browser rendering, no cookies. Includes a zero-login **Python CLI**, live **CSV/JSON export** explorer, **Slack/n8n alerts**, **MCP server** support, and scheduled **net-new delta** tracking.
+Pull live job postings directly from the official public JSON/XML APIs behind **nine ATS platforms** (**Greenhouse, Ashby, Lever US/EU, SmartRecruiters, Workable, Recruitee, Rippling, BambooHR, and Personio**) — no HTML scraping, no browser rendering, no cookies. Includes a zero-login **Python CLI**, live **CSV/JSON export** explorer, **Slack/n8n alerts**, **MCP server** support, and scheduled **net-new delta** tracking.
 
 - **Live Browser Demo (No Login):** [rcarloc.github.io/ats-jobs-delta-scraper](https://rcarloc.github.io/ats-jobs-delta-scraper/)
 - **Apify Actor (`$1.50/1K`):** [apify.com/accommodating_fuel/ats-jobs-delta-scraper](https://apify.com/accommodating_fuel/ats-jobs-delta-scraper)
-- **API Reference Guide:** [6 Public ATS JSON APIs Compared](https://rcarloc.github.io/guides/public-ats-json-apis-guide.html)
+- **API Reference Guide:** [Public ATS JSON APIs Compared](https://rcarloc.github.io/guides/public-ats-json-apis-guide.html)
 - **Companion repo:** [github.com/rcarloc/ats-jobs-delta-scraper](https://github.com/rcarloc/ats-jobs-delta-scraper)
 
 ---
 
 ## Local Python CLI (No Login)
 
-Query all six ATS JSON APIs locally (`httpx` only, zero API keys or proxies):
+Query all nine ATS feeds locally (`httpx` only, zero API keys or proxies):
 
 ```bash
 python cli.py --company https://jobs.ashbyhq.com/linear --company https://boards.greenhouse.io/stripe --max-jobs 25 --format csv --out jobs.csv
-python cli.py --company palantir --max-jobs 10 --format json
+python cli.py --company https://ats.rippling.com/rippling/jobs --company https://personio.jobs.personio.de --max-jobs 10 --format json
 ```
 
 ---
 
 ## Why this Actor
 
-- **Direct public JSON APIs.** No selectors to break, no rendering costs, no proxy guesswork.
-- **Six ATS platforms, one schema.** Greenhouse, Ashby, Lever (US + EU), SmartRecruiters, Workable, and Recruitee all normalize into the same output shape.
+- **Direct public JSON/XML APIs.** No selectors to break, no rendering costs, no proxy guesswork.
+- **Nine ATS platforms, one schema.** Greenhouse, Ashby, Lever (US + EU), SmartRecruiters, Workable, Recruitee, Rippling, BambooHR, and Personio all normalize into the same output shape.
 - **Auto-discovery.** Hand it a career page URL (`https://jobs.ashbyhq.com/linear`) or a bare slug (`stripe`) and it resolves the ATS embed for you.
 - **Net-New Delta Mode.** Scheduled runs only emit postings you haven't seen before.
 - **Pay for delivered jobs only.** No actor-start fee. Empty or unknown boards cost $0.
@@ -40,6 +40,9 @@ python cli.py --company palantir --max-jobs 10 --format json
 | SmartRecruiters | `https://careers.smartrecruiters.com/{company}` or company slug | Posting list plus detail records |
 | Workable | `https://apply.workable.com/{slug}` or slug | Remote flags and location data normalized |
 | Recruitee | `https://{company}.recruitee.com` or company slug | Departments, teams, and publish dates |
+| Rippling | `https://ats.rippling.com/{slug}/jobs` | Public `api.rippling.com/platform/api/ats/v1/board/{slug}/jobs` JSON |
+| BambooHR | `https://{company}.bamboohr.com/careers` | Public `/careers/list` JSON feed |
+| Personio | `https://{company}.jobs.personio.de` (or `.com`) | Public `/xml` job feed |
 
 ---
 

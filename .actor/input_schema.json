@@ -6,7 +6,7 @@
     "companies": {
       "title": "Companies or Career Page URLs",
       "type": "array",
-      "description": "List of ATS board URLs (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Recruitee), generic company career page URLs, or bare company slugs/domains.",
+      "description": "List of ATS board URLs (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Recruitee, Rippling, BambooHR, Personio), generic company career page URLs, or bare company slugs/domains.",
       "editor": "stringList",
       "prefill": [
         "https://jobs.ashbyhq.com/linear",
@@ -25,7 +25,10 @@
         "lever",
         "smartrecruiters",
         "workable",
-        "recruitee"
+        "recruitee",
+        "rippling",
+        "bamboohr",
+        "personio"
       ]
     },
     "titleKeywords": {

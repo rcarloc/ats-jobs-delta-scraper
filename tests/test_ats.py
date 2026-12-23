@@ -10,9 +10,12 @@ from src.ats import (
     extract_salary_from_text,
     filter_jobs,
     normalize_ashby,
+    normalize_bamboohr,
     normalize_greenhouse,
     normalize_lever,
+    normalize_personio,
     normalize_recruitee,
+    normalize_rippling,
     normalize_smartrecruiters,
     normalize_workable,
     parse_target,
@@ -30,6 +33,11 @@ class TestParseTarget(unittest.TestCase):
         self.assertEqual(parse_target("https://jobs.smartrecruiters.com/Visa"), ("smartrecruiters", "Visa", None))
         self.assertEqual(parse_target("https://apply.workable.com/beehiiv"), ("workable", "beehiiv", None))
         self.assertEqual(parse_target("https://acme.recruitee.com/"), ("recruitee", "acme", None))
+        self.assertEqual(parse_target("https://ats.rippling.com/rippling/jobs"), ("rippling", "rippling", None))
+        self.assertEqual(parse_target("https://api.rippling.com/platform/api/ats/v1/board/rippling/jobs"), ("rippling", "rippling", None))
+        self.assertEqual(parse_target("https://acme.bamboohr.com/careers"), ("bamboohr", "acme", None))
+        self.assertEqual(parse_target("https://personio.jobs.personio.de/"), ("personio", "personio", None))
+        self.assertEqual(parse_target("https://acme.jobs.personio.com/xml"), ("personio", "acme", None))
 
     def test_generic_career_and_slugs(self):
         self.assertEqual(parse_target("https://linear.app/careers"), (None, None, "https://linear.app/careers"))
@@ -149,6 +157,60 @@ class TestNormalizers(unittest.TestCase):
             "acme",
         )
         self.assertEqual(rc[0]["jobKey"], "recruitee:acme:99")
+
+    def test_rippling_bamboohr_personio(self):
+        rp = normalize_rippling(
+            [
+                {
+                    "uuid": "r1",
+                    "name": "Account Executive",
+                    "department": {"id": "Sales", "label": "Sales"},
+                    "workLocation": {"id": "NY", "label": "New York"},
+                    "url": "https://ats.rippling.com/rippling/jobs/r1",
+                }
+            ],
+            "rippling",
+        )
+        self.assertEqual(rp[0]["jobKey"], "rippling:rippling:r1")
+        self.assertEqual(rp[0]["department"], "Sales")
+        self.assertEqual(rp[0]["location"], "New York")
+
+        bb = normalize_bamboohr(
+            {
+                "result": [
+                    {
+                        "id": "170",
+                        "jobOpeningName": "Support Engineer",
+                        "departmentLabel": "Support",
+                        "employmentStatusLabel": "Full-Time",
+                        "location": {"city": "Austin", "state": "Texas"},
+                        "atsLocation": {"country": "United States"},
+                        "isRemote": True,
+                    }
+                ]
+            },
+            "acme",
+        )
+        self.assertEqual(bb[0]["jobKey"], "bamboohr:acme:170")
+        self.assertTrue(bb[0]["isRemote"])
+        self.assertEqual(bb[0]["jobUrl"], "https://acme.bamboohr.com/careers/170")
+
+        pxml = """<?xml version="1.0" encoding="UTF-8"?>
+<workzag-jobs>
+  <position>
+    <id>2919702</id>
+    <name>Backend Engineer</name>
+    <department>Engineering</department>
+    <office>Munich</office>
+    <employmentType>permanent</employmentType>
+    <createdAt>2026-12-03T10:48:46+00:00</createdAt>
+    <jobDescriptions><jobDescription><name>About</name><value>&lt;p&gt;Build APIs.&lt;/p&gt;</value></jobDescription></jobDescriptions>
+  </position>
+</workzag-jobs>"""
+        pe = normalize_personio(pxml, "personio", host="de", include_desc=True)
+        self.assertEqual(pe[0]["jobKey"], "personio:personio:2919702")
+        self.assertEqual(pe[0]["location"], "Munich")
+        self.assertIn("Build APIs.", pe[0]["descriptionText"])
 
     def test_extract_salary_eur(self):
         smin, smax, cur, txt = extract_salary_from_text("Range: €80k-€100k per year")
